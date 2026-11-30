@@ -2,7 +2,7 @@
 
 Summary:	A KDE photo management utility
 Name:		digikam
-Version:	9.1.0
+Version:	9.2.0
 License:	GPLv2+
 Group:		Graphics
 Url:		https://www.digikam.org
@@ -12,7 +12,7 @@ Source0:	https://download.kde.org/%{?beta:un}stable/digikam/%{version}/digiKam-%
 # cmake -DDIGIKAMSC_CHECKOUT_PO:BOOL=ON
 Source1:	digikam-7.2-l10n.tar.xz
 %endif
-Release:	7
+Release:	1
 Source100:	%{name}.rpmlintrc
 
 BuildRequires:	doxygen
@@ -43,6 +43,8 @@ BuildRequires:  pkgconfig(libpng)
 BuildRequires:	pkgconfig(libxslt)
 BuildRequires:	pkgconfig(lqr-1) >= 0.4.0
 BuildRequires:	pkgconfig(opencv5) >= 4.3.0
+BuildRequires:	cmake(llama)
+BuildRequires:	cmake(ggml)
 BuildRequires:	pkgconfig(sqlite3)
 BuildRequires:	pkgconfig(exiv2)
 BuildRequires:	pkgconfig(xrandr)
@@ -113,9 +115,7 @@ Suggests:	marble
 Requires:	%mklibname sane 1
 
 %patchlist
-digikam-9.1.0-opencv5.patch
-digikam-9.1.0-opencv51-dnn.patch
-#digikam-qt-6.10.patch
+digikam-9.2.0-opencv51.patch
 
 %description
 DigiKam is an advanced digital photo management application for KDE.
@@ -304,13 +304,13 @@ tar xf %{S:1}
 %endif
 %cmake -G Ninja \
 	-DKDE_INSTALL_USE_QT_SYS_PATHS:BOOL=ON \
-	-DENABLE_OPENCV3:BOOL=ON \
-	-DENABLE_MYSQLSUPPORT:BOOL=ON \
-	-DENABLE_INTERNALMYSQL:BOOL=OFF \
+	-DENABLE_MARIADBSUPPORT:BOOL=ON \
+	-DENABLE_INTERNALMARIADB:BOOL=OFF \
 	-DENABLE_AKONADICONTACTSUPPORT:BOOL=ON \
 	-DENABLE_APPSTYLES:BOOL=ON \
 	-DENABLE_KFILEMETADATASUPPORT:BOOL=ON \
 	-DENABLE_MEDIAPLAYER:BOOL=ON \
+	-DENABLE_NLSEARCH_LLAMACPP:BOOL=ON \
 	-DBUILD_TESTING:BOOL=OFF \
 	-DBUILD_WITH_QT6:BOOL=ON \
 	-Wno-dev

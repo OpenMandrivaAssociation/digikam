@@ -1,0 +1,42 @@
+OpenCV 5.1 is newer than the upstream maximum of 4.99. The C API port is
+already in 9.2.0. readNetFromTensorflow() is gone, and the NIMA weights
+are an optional file that is not shipped.
+
+--- a/core/CMakeLists.txt
++++ b/core/CMakeLists.txt
+@@ -19,7 +19,7 @@
+ set(KF6_MIN_VERSION                         "6.5.0")        # Qt6 Version compatible.
+ set(EXIV2_MIN_VERSION                       "0.27.1")       # Prior version crash frequently.
+ set(OPENCV_MIN_VERSION                      "4.8.0")        # Version of the DNN module only suitable with the face recognition.
+-set(OPENCV_MAX_VERSION                      "4.99.0")       # Not yet ported to 5.0 and later (See bug #522887).
++set(OPENCV_MAX_VERSION                      "5.99.0")       # 5.1: the C API is already gone upstream.
+ set(LENSFUN_MIN_VERSION                     "0.2.8.0")      # For Lens auto-correction plugin.
+ set(KSANE_MIN_VERSION                       "21.12.0")      # For digital scanner support.
+ 
+--- a/core/libs/imgqsort/detectors/aesthetic_detector.cpp
++++ b/core/libs/imgqsort/detectors/aesthetic_detector.cpp
+@@ -147,6 +147,15 @@
+         {
+             qCDebug(DIGIKAM_DETECTOR_LOG) << "Aesthetic detector model:" << model;
+ 
++#if !OPENCV_TEST_VERSION(5,1,0)
++
++            qCCritical(DIGIKAM_DETECTOR_LOG) << "TensorFlow models are unsupported with OpenCV" << CV_VERSION;
++            qCCritical(DIGIKAM_DETECTOR_LOG) << "Aesthetic detection feature cannot be used!";
++
++            return false;
++
++#else
++
+ #ifdef Q_OS_WIN
+ 
+             s_model = cv::dnn::readNetFromTensorflow(nnmodel.toLocal8Bit().constData());
+@@ -161,6 +170,8 @@
+             s_model.enableWinograd(false);
+ 
+             return true;
++
++#endif
+         }
+         else
+         {
